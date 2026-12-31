@@ -22,3 +22,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local secrets, Python environments and generated analysis data
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+Backend/users.db
+Backend/*_sherlock.json
