@@ -12,7 +12,7 @@ Traceera is a hackathon prototype for digital privacy awareness. It brings selec
 - Returns a graph of profile and identity signals, an estimated risk score, and exposure indicators.
 - Displays the results using a React and TypeScript interface.
 
-The exposure indicators are **simulated heuristics**. A flag for a leaked password, location, or phone number is not proof that any of those were exposed. Identically named accounts may belong to different people, and HTTP responses alone are not reliable confirmation of account ownership.
+The exposure indicators are **simulated heuristics**. A flag for a leaked password, location, or phone number is not proof that any of those were exposed. Identically named accounts may belong to different people, and HTTP responses alone are not reliable confirmation of account ownership. The interface labels the score and exposure flags as illustrative rather than verified findings.
 
 ## Technology stack
 
@@ -68,10 +68,10 @@ cd Backend
 python -m venv .venv
 ```
 
-Activate the environment (`.venv\\Scripts\\activate` on Windows CMD, `source .venv/bin/activate` on Linux/macOS), then:
+Activate the environment (`.venv\Scripts\activate.bat` on Windows CMD, `source .venv/bin/activate` on Linux/macOS), then:
 
 ```bash
-python -m pip install fastapi uvicorn requests
+python -m pip install -r requirements.txt
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -85,17 +85,19 @@ npm run lint
 npm test
 ```
 
+Vitest includes a smoke test and regression checks for the illustrative exposure and score labels. Run the backend tests from `Backend/` with `python -m unittest discover -s . -p 'test_*.py' -v`. They mock public-source requests rather than querying live accounts.
+
 ## Privacy and responsible use
 
 Only analyze accounts you own or have permission to assess. Use synthetic inputs for development and demonstrations. Do not treat a heuristic risk score as a diagnosis of someone's security or identity. Do not store or commit real user records, scan output, or credentials.
 
-The development backend is not hardened for public deployment. Restrict CORS, validate inputs, review data retention and third-party requests, and remove tracked local data before deployment.
+The development backend is not hardened for public deployment. Restrict CORS, validate inputs, review data retention and third-party requests, and review data retention before deployment. Local analysis databases and generated Python bytecode are excluded from the default branch and ignored going forward. Historical commits may still contain old local data.
 
 ## Next steps
 
 - Replace simulated exposure indicators with verified, evidence-specific results.
-- Improve account matching, error handling, and input validation.
-- Add backend tests, dependency documentation, and configurable API URLs.
+- Improve account matching and error handling; the backend validates the username format before external checks.
+- Expand backend coverage and make API URLs configurable.
 - Explore optional, consent-based breach awareness and privacy reporting.
 
 ## Team

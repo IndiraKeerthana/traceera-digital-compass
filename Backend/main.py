@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import subprocess
 import json
 import os
+import re
+import tempfile
 import requests
 import sys
 
@@ -123,31 +125,33 @@ def check_common_platforms(username):
 # Sherlock Scan (100+ sites)
 # --------------------------------------------------
 def run_sherlock(username):
-    json_file = f"{username}_sherlock.json"
-    found = []
-
+    # Keep tool output in a unique temporary directory; user input never
+    # determines a local filename. This avoids stale output and path traversal.
     try:
-        subprocess.run(
-            [sys.executable, "-m", "sherlock", username, "--json", json_file],
-            capture_output=True,
-            text=True,
-            timeout=60
-        )
+        with tempfile.TemporaryDirectory(prefix="traceera-") as directory:
+            json_file = os.path.join(directory, "results.json")
+            subprocess.run(
+                [sys.executable, "-m", "sherlock", username, "--json", json_file],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=True
+            )
 
-        if os.path.exists(json_file):
-            with open(json_file, "r", encoding="utf-8") as f:
-                data = json.load(f)
+            if os.path.isfile(json_file):
+                with open(json_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
 
-            os.remove(json_file)
+                if not isinstance(data, dict):
+                    return []
+                return [
+                    site for site, info in data.items()
+                    if isinstance(info, dict) and info.get("status") == "claimed"
+                ]
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
 
-            found = [
-                site for site, info in data.items()
-                if info.get("status") == "claimed"
-            ]
-    except:
-        pass
-
-    return found
+    return []
 
 
 # --------------------------------------------------
@@ -160,8 +164,12 @@ def analyze(payload: dict):
     name = payload.get("name")
     email = payload.get("email")
 
-    if not username:
-        return {"error": "Username required"}
+    if not isinstance(username, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}", username):
+        raise HTTPException(status_code=400, detail="Enter a valid username (1–64 letters, numbers, underscores, dots or hyphens).")
+
+    for value, label in ((name, "Name"), (email, "Email")):
+        if value is not None and (not isinstance(value, str) or len(value) > 254):
+            raise HTTPException(status_code=400, detail=f"{label} must be a string of at most 254 characters.")
 
     # 1️⃣ Sherlock
     sherlock_platforms = run_sherlock(username)

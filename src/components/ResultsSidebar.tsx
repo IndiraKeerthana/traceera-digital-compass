@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ExternalLink, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 
 const ResultsSidebar = ({ result }: { result: any }) => {
   if (!result) return null;
@@ -17,10 +17,10 @@ const ResultsSidebar = ({ result }: { result: any }) => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="text-xs uppercase tracking-widest text-gray-400 mb-2">
-            Intelligence Feed
+            Possible profile signals
           </h3>
           <p className="text-sm font-bold text-white">
-            Target: {result.username}
+            Username: {result.username}
           </p>
         </div>
         <ShieldAlert className="h-5 w-5 text-gray-400 opacity-70" />
@@ -43,24 +43,15 @@ const ResultsSidebar = ({ result }: { result: any }) => {
                     {item.name}
                   </p>
                   <p className="text-xs text-gray-400 mt-1">
-                    Confidence: {item.confidence || 80}%
+                    Possible match — ownership unverified
                   </p>
                 </div>
-
-                <a
-                  href={`https://${item.name.toLowerCase()}.com/${result.username}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-md bg-white/5 hover:bg-white/10 transition-colors"
-                >
-                  <ExternalLink className="h-4 w-4 text-gray-400" />
-                </a>
               </div>
             </motion.div>
           ))
         ) : (
           <p className="text-sm text-gray-400 italic">
-            No platforms detected.
+            No possible profile signals returned.
           </p>
         )}
       </div>
@@ -68,44 +59,45 @@ const ResultsSidebar = ({ result }: { result: any }) => {
       {/* Exposure Section */}
       <div className="mt-6 pt-6 border-t border-white/10">
         <h4 className="text-xs uppercase tracking-widest text-gray-400 mb-4">
-          Exposure Analysis
+          Illustrative exposure indicators
         </h4>
 
+        <p className="text-xs text-gray-400 mb-3">These prototype flags are simulated from profile counts or supplied inputs. They are not verified privacy or breach findings.</p>
         <div className="space-y-2 text-sm">
 
           {exposure.email_exposed && (
             <p className="text-amber-300">
-              📧 Email publicly linked
+              Email input provided — public exposure not verified
             </p>
           )}
 
           {exposure.location_exposed && (
             <p className="text-amber-300">
-              📍 Location data inferred
+              Simulated location-related flag — no location verified
             </p>
           )}
 
           {exposure.phone_exposed && (
             <p className="text-rose-400">
-              📱 Phone number exposure risk
+              Simulated phone-related flag — no phone exposure verified
             </p>
           )}
 
           {exposure.password_leaked && (
             <p className="text-red-400">
-              🔐 Password potentially leaked
+              Simulated password-related flag — no breach check performed
             </p>
           )}
 
           {exposure.personal_details_exposed && (
             <p className="text-amber-300">
-              👤 Personal details correlation detected
+              Simulated identity-related flag — no correlation verified
             </p>
           )}
 
           {!Object.values(exposure).some(Boolean) && (
             <p className="text-green-400">
-              No critical exposure detected
+              No simulated flags returned. This does not establish safety.
             </p>
           )}
         </div>
