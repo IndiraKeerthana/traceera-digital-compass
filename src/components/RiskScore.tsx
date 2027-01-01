@@ -18,7 +18,7 @@ const RiskScore = ({ result }: { result: any }) => {
       className="rounded-xl p-6 bg-black/40 border border-white/10"
     >
       <h3 className="text-xs uppercase tracking-widest text-gray-400 mb-4">
-        Privacy Risk Assessment
+        Illustrative risk score
       </h3>
 
       <div className="flex justify-between items-center mb-4">
@@ -26,7 +26,7 @@ const RiskScore = ({ result }: { result: any }) => {
           {level}
         </span>
         <span className="text-4xl font-black opacity-20">
-          {score}%
+          {score}/100
         </span>
       </div>
 
@@ -38,6 +38,7 @@ const RiskScore = ({ result }: { result: any }) => {
           className={`h-full ${color.split(" ")[1]}`}
         />
       </div>
+      <p className="text-xs text-gray-400 mt-3">Heuristic prototype score, not a validated security or breach assessment.</p>
     </motion.div>
   );
 };

@@ -36,6 +36,7 @@ const SearchInput = ({ onAnalyze, isLoading }: SearchInputProps) => {
       transition={{ duration: 0.6 }}
       className="flex flex-col gap-4 w-full max-w-md mx-auto"
     >
+      <p className="text-xs text-gray-400">Use only your own accounts or authorized test handles. Avoid entering sensitive personal information.</p>
       {/* Username (Required) */}
       <div className="relative">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
